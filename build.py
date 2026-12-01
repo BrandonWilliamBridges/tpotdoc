@@ -28,6 +28,33 @@ CUSTOM_DOMAIN = "tpotdoc.com"  # written to docs/CNAME so GitHub Pages serves th
 SITE_NAME = "The Principles of the Doctrine of Christ"
 INDEXABLE = False  # draft: every page says noindex until launch
 CF_ANALYTICS_TOKEN = "68a88602d3054c4ab0100cb75be105e6"  # Cloudflare Web Analytics site token (cookie-free). Empty = no analytics script.
+
+# Loads Cloudflare Web Analytics, except on devices that opened tpotdoc.com/?dontcount (Yv'e's and Brandon's),
+# so the admin dashboard shows real visitors. tpotdoc.com/?count turns counting back on for that device.
+# Only counts on tpotdoc.com itself, never on the website-samples mirror.
+COUNT_JS = """(function () {
+  var KEY = 'tpotdoc-dontcount', q = location.search, skip = false, note = '';
+  try {
+    if (/[?&]dontcount\\b/.test(q)) { localStorage.setItem(KEY, '1'); note = 'This device will not be counted in the tpotdoc.com visitor numbers.'; }
+    else if (/[?&]count\\b/.test(q)) { localStorage.removeItem(KEY); note = 'This device will be counted in the visitor numbers again.'; }
+    skip = localStorage.getItem(KEY) === '1';
+  } catch (e) {}
+  if (note) document.addEventListener('DOMContentLoaded', function () {
+    var d = document.createElement('div');
+    d.setAttribute('role', 'status');
+    d.textContent = note;
+    d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:999;background:#1f2a5a;color:#fff;padding:12px 18px;border-radius:6px;font:15px/1.4 system-ui,sans-serif;max-width:90vw;text-align:center';
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 8000);
+  });
+  if (skip || !/(^|\\.)tpotdoc\\.com$/.test(location.hostname)) return;
+  var s = document.createElement('script');
+  s.defer = true;
+  s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', '{"token": "__TOKEN__"}');
+  document.head.appendChild(s);
+})();
+"""
 # Content Security Policy (meta tag; GitHub Pages cannot send real headers). Only our own files, FormSubmit and
 # Cloudflare Analytics are allowed to run or receive data. Page scripts live in site.js/go.js so no inline script is needed.
 CSP = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; "
@@ -311,8 +338,7 @@ PAGE_CSS = """
 
 def head(parts, title, description, canonical, og_image, jsonld, extra="", noindex=False):
     robots = "index, follow, max-snippet:-1, max-image-preview:large" if INDEXABLE and not noindex else "noindex, nofollow"
-    analytics = (f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token": "{CF_ANALYTICS_TOKEN}"}}\'></script>'
-                 if CF_ANALYTICS_TOKEN else "")
+    analytics = '<script defer src="/count.js"></script>' if CF_ANALYTICS_TOKEN else ""
     ld = "\n".join(f'<script type="application/ld+json">{json.dumps(obj, ensure_ascii=False)}</script>' for obj in jsonld)
     t, d = html.escape(title), html.escape(description)
     return f"""<!doctype html>
@@ -448,8 +474,7 @@ def build_games(og_image):
     """Copy each game to docs/games/<slug>/ with this site's head tags, local fonts and links back to TPOTDOC."""
     shutil.copytree(ROOT / "games" / "fonts", OUT / "games" / "fonts")
     robots = "index, follow, max-image-preview:large" if INDEXABLE else "noindex, nofollow"
-    analytics = (f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token": "{CF_ANALYTICS_TOKEN}"}}\'></script>'
-                 if CF_ANALYTICS_TOKEN else "")
+    analytics = '<script defer src="/count.js"></script>' if CF_ANALYTICS_TOKEN else ""
     for g in GAMES:
         s = (ROOT / "games" / f"{g['slug']}.html").read_text()
         for old, new in g["swap"]:
@@ -543,6 +568,8 @@ def build():
     (OUT / "go.js").write_text("(function(){var m=" + json.dumps(moved) +
                                ";var h=location.hash.slice(1);if(m[h])location.replace(m[h]);})();\n")
     hash_redirect = '<script src="/go.js"></script>'
+    if CF_ANALYTICS_TOKEN:
+        (OUT / "count.js").write_text(COUNT_JS.replace("__TOKEN__", CF_ANALYTICS_TOKEN))
     (OUT / "site.js").write_text(re.sub(r"^<script>\s*|\s*</script>$", "", parts["script"]).strip() + "\n")
     site_script = '<script src="/site.js"></script>'
     shutil.copytree(ROOT / "prototype" / "fonts", OUT / "fonts")
