@@ -120,7 +120,7 @@ PAGES = [
     {
         "slug": "prayers", "sections": ["prayers"],
         "title": "Scripture Prayers for Everyday Needs",
-        "description": "Prayers from God's Word for everyday needs: before a test, when you are tested or tempted, and when you are afraid or anxious (2 Timothy 1:7).",
+        "description": "Prayers from God's Word for everyday needs: before a test, when tested or tempted, when afraid or anxious, and for healing (Isaiah 53:5).",
         "type": "prayers", "nav": "Prayers",
     },
     {
@@ -175,7 +175,7 @@ ANCHORS = {
     "laying-on-of-hands": "laying-on-of-hands/", "resurrection": "resurrection/", "eternal-judgment": "eternal-judgment/", "fruitful": "fruitful/", "faq": "questions/", "ask": "ask/",
     "printables": "cards/", "churches": "churches/", "prayers": "prayers/", "about": "about/",
     "privacy": "privacy/", "mission": "mission/", "prayer-for-a-test": "prayers/#prayer-for-a-test", "prayer-when-tested": "prayers/#prayer-when-tested",
-    "prayer-when-afraid": "prayers/#prayer-when-afraid", "youth": "churches/#youth",
+    "prayer-when-afraid": "prayers/#prayer-when-afraid", "prayer-for-healing": "prayers/#prayer-for-healing", "youth": "churches/#youth",
 }
 
 

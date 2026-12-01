@@ -238,7 +238,9 @@ form.ask { position: relative; }
 .prayer-verses { display: grid; gap: 12px; }
 .prayer .wordcard { max-width: 520px; }
 .prayer-text { border-left: 3px solid var(--accent); padding-left: 18px; }
-.prayer-text p:last-child { font-family: var(--font-scripture, Georgia, serif); font-size: 1.15rem; line-height: 1.7; }
+.prayer-text p:not(.eyebrow) { font-family: var(--font-scripture, Georgia, serif); font-size: 1.15rem; line-height: 1.7; }
+.revelation { background: var(--bg, #fff); border: 1px dashed var(--accent); border-radius: 4px; padding: 16px 18px; }
+.revelation p:last-child { font-style: italic; margin: 0; }
 .draft-note { font-size: .85rem; color: var(--muted); font-style: italic; }
 .coming-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 8px 24px; padding-left: 1.2em; color: var(--muted); }
 
@@ -1279,9 +1281,42 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
         <p class="draft-note">The Scriptures, word study and prayer are from Yv'e’s notes, November 15, 2026. The pronunciation on the word card was added by Claude.</p>
       </article>
 
+      <article class="prayer" id="prayer-for-healing">
+        <p class="eyebrow">Prayer 4</p>
+        <h3>A prayer for healing</h3>
+        <div class="prayer-verses">
+          <figure class="scripture">
+            <p>“He sent his word, and healed them, and delivered them from their destructions.”</p>
+            <cite>Psalm 107:20</cite>
+          </figure>
+          <figure class="scripture">
+            <p>“But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed.”</p>
+            <cite>Isaiah 53:5</cite>
+          </figure>
+          <figure class="scripture">
+            <p>“The thief cometh not, but for to steal, and to kill, and to destroy: I am come that they might have life, and that they might have it more abundantly.”</p>
+            <cite>John 10:10</cite>
+          </figure>
+        </div>
+        <p><strong>Pray this prayer out loud for your own healing. If you are praying for someone else, put their name (or names) in place of “my” and “me.”</strong></p>
+        <div class="prayer-text">
+          <p class="eyebrow">Pray</p>
+          <p>Father God, I thank You, that You are my Healer: I speak health &amp; healing to my entire body, in the Name of Jesus; &amp; I pray skillful &amp; godly wisdom for all of those that are helping me, in Jesus’ name, Amen.</p>
+        </div>
+        <div class="revelation">
+          <p class="eyebrow">A fresh revelation</p>
+          <p>As I typed Isaiah 53:5, I thought about how it says, “with his stripes we are healed,” so it’s all bundled together in one: Jesus’ stripes were healed when He rose from the dead; He was resurrected. So our healing is bundled into that: “with his stripes!”</p>
+        </div>
+        <div class="prayer-text">
+          <p class="eyebrow">Keep thanking Him</p>
+          <p>Thank You, Father God, that You sent Your Word, the Lord Jesus Christ, &amp; healed us &amp; delivered us from all of our destructions!</p>
+          <p>Thank You, Jesus, that You came so that we might have life &amp; that more abundantly (John 10:10), &amp; that You took stripes on Your back, so that we could live in divine health &amp; healing today, &amp; every day!</p>
+        </div>
+        <p class="draft-note">The prayer, revelation and Scripture references are from Yv'e’s prayer of November 28, 2026. The instruction line before the prayer and the full King James text of John 10:10 were added by Claude.</p>
+      </article>
+
       <h3 class="prayer-head">Prayers coming soon</h3>
       <ul class="coming-list">
-        <li>For healing</li>
         <li>For a loved one to be saved</li>
         <li>For provision and finances</li>
         <li>For peace in my family</li>
