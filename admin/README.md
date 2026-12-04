@@ -1,7 +1,7 @@
 # admin.tpotdoc.com: Yv'e's private visitor dashboard
 
 A Cloudflare Worker that reads Cloudflare Web Analytics for tpotdoc.com and shows it in plain language
-(visits, pages read, most-read lessons, quiet pages, referrers, countries, devices; 7/30/90 days).
+(visits, pages read, most-read lessons, quiet pages, referrers, countries, devices; the last 7, 30 or 90 days, yesterday, or any single day in the last 90, counted midnight to midnight Central time).
 It is separate from the public site: GitHub Pages serves tpotdoc.com, and this Worker serves admin.tpotdoc.com.
 
 ## Security model
