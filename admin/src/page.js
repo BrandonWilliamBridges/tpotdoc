@@ -28,6 +28,13 @@ export const PAGE = String.raw`<!doctype html>
     padding: 8px 14px; border-radius: 999px; cursor: pointer; }
   .ranges button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
   .ranges button:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .pick { display: inline-flex; align-items: center; gap: 6px; font: 600 .92rem var(--font); border: 1px solid var(--line);
+    background: var(--surface); padding: 4px 6px 4px 14px; border-radius: 999px; }
+  .pick.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .pick input { font: .92rem var(--font); border: 0; background: transparent; color: inherit; padding: 4px; min-height: 32px; }
+  .pick.on input { color-scheme: dark; }
+  .pick input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+  .rangenote { margin: -6px 0 0; font-size: .88rem; color: var(--muted); }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
   .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
   .tile .label { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -77,7 +84,10 @@ export const PAGE = String.raw`<!doctype html>
     <button type="button" id="r7" data-days="7" aria-pressed="false">Last 7 days</button>
     <button type="button" id="r30" data-days="30" aria-pressed="true">Last 30 days</button>
     <button type="button" id="r90" data-days="90" aria-pressed="false">Last 90 days</button>
+    <button type="button" id="ryest" aria-pressed="false">Yesterday</button>
+    <label class="pick"><span>Pick a day</span><input type="date" id="pickday" aria-label="Pick a day"></label>
   </div>
+  <p class="rangenote" id="rangenote" hidden></p>
 
   <div id="status" class="status" role="status">Loading your visitor numbers…</div>
 
@@ -88,7 +98,7 @@ export const PAGE = String.raw`<!doctype html>
       <div class="tile"><div class="label">Most-read page</div><div class="value" id="t-top" style="font-size:1.35rem">–</div><div class="note" id="t-top-note"></div></div>
     </div>
 
-    <div class="card" style="margin-top:16px">
+    <div class="card" id="daily-card" style="margin-top:16px">
       <h2>Visits each day</h2>
       <p class="sub" id="daily-sub"></p>
       <div class="daily" id="daily"></div>
@@ -134,6 +144,14 @@ export const PAGE = String.raw`<!doctype html>
 (function () {
   var fmt = new Intl.NumberFormat("en-US");
   var current = 30;
+  var TZ = "America/Chicago";
+
+  // Today's date where Yv'e lives, as YYYY-MM-DD, and a date some days before it.
+  function localToday() { return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date()); }
+  function daysBefore(iso, n) {
+    var p = iso.split("-").map(Number);
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2] - n)).toISOString().slice(0, 10);
+  }
 
   function el(id) { return document.getElementById(id); }
   function text(node, s) { node.textContent = s; return node; }
@@ -236,21 +254,30 @@ export const PAGE = String.raw`<!doctype html>
     var top = d.pages[0];
     text(el("t-top"), top ? top.label : "–");
     text(el("t-top-note"), top ? fmt.format(top.views) + " pages read" : "No visits yet");
-    text(el("daily-sub"), d.range);
-    daily(d.daily);
-    ranked("pages", d.pages);
-    text(el("quiet"), d.quiet.length ? "No visits yet in this range: " + d.quiet.join(", ") + "." : "");
-    ranked("referrers", d.referrers);
-    ranked("countries", d.countries);
-    ranked("devices", d.devices);
+    var note = el("rangenote");
+    note.hidden = !d.singleDay;
+    text(note, d.singleDay ? "Showing " + d.range + ", midnight to midnight Central time." : "");
+    el("daily-card").hidden = !!d.singleDay;
+    if (!d.singleDay) { text(el("daily-sub"), d.range); daily(d.daily); }
+    ranked("pages", d.pages, d.singleDay ? "No visits on this day." : null);
+    ranked("referrers", d.referrers, d.singleDay ? "No visits on this day." : null);
+    ranked("countries", d.countries, d.singleDay ? "No visits on this day." : null);
+    ranked("devices", d.devices, d.singleDay ? "No visits on this day." : null);
+    text(el("quiet"), d.quiet.length ? (d.singleDay ? "Not read on this day: " : "No visits yet in this range: ") + d.quiet.join(", ") + "." : "");
   }
 
-  function load(days) {
-    current = days;
-    ["r7", "r30", "r90"].forEach(function (id) { el(id).setAttribute("aria-pressed", String(el(id).dataset.days == days)); });
+  // what: a number of days (7, 30, 90) or a single date "YYYY-MM-DD".
+  function load(what) {
+    current = what;
+    var isDay = typeof what === "string";
+    var yesterday = daysBefore(localToday(), 1);
+    ["r7", "r30", "r90"].forEach(function (id) { el(id).setAttribute("aria-pressed", String(!isDay && el(id).dataset.days == what)); });
+    el("ryest").setAttribute("aria-pressed", String(isDay && what === yesterday));
+    el("pickday").parentNode.classList.toggle("on", isDay && what !== yesterday);
+    if (!isDay || what === yesterday) el("pickday").value = "";
     var status = el("status");
     status.className = "status"; status.hidden = false; text(status, "Loading your visitor numbers…");
-    fetch("/api/stats?days=" + days, { credentials: "same-origin" })
+    fetch("/api/stats?" + (isDay ? "day=" + encodeURIComponent(what) : "days=" + what), { credentials: "same-origin" })
       .then(function (r) { return r.json().then(function (b) { if (!r.ok) throw new Error(b.error || "Request failed"); return b; }); })
       .then(function (d) { status.hidden = true; el("content").hidden = false; render(d); })
       .catch(function (e) {
@@ -262,6 +289,11 @@ export const PAGE = String.raw`<!doctype html>
   ["r7", "r30", "r90"].forEach(function (id) {
     el(id).addEventListener("click", function () { load(Number(el(id).dataset.days)); });
   });
+  el("ryest").addEventListener("click", function () { load(daysBefore(localToday(), 1)); });
+  var pick = el("pickday");
+  pick.max = localToday();
+  pick.min = daysBefore(localToday(), 90);
+  pick.addEventListener("change", function () { if (pick.value) load(pick.value); });
   load(current);
 })();
 </script>

@@ -22,9 +22,18 @@ export default {
     const url = new URL(request.url);
     const headers = { "cache-control": "no-store", "x-frame-options": "DENY", "referrer-policy": "no-referrer" };
     if (url.pathname === "/api/stats") {
-      const days = RANGES[url.searchParams.get("days")] ? Number(url.searchParams.get("days")) : 30;
+      let range;
+      const day = url.searchParams.get("day");
+      if (day) {
+        range = dayRange(day);
+        if (!range) return Response.json({ error: "Pick a day within the last 90 days." }, { status: 400, headers });
+      } else {
+        const days = RANGES[url.searchParams.get("days")] ? Number(url.searchParams.get("days")) : 30;
+        const end = new Date();
+        range = { start: new Date(end.getTime() - days * 86400_000), end, label: RANGES[days], days, singleDay: false };
+      }
       try {
-        return Response.json(await stats(env, days), { headers });
+        return Response.json(await stats(env, range), { headers });
       } catch (e) {
         return Response.json({ error: String(e.message || e) }, { status: 502, headers });
       }
@@ -76,10 +85,43 @@ function b64bytes(s) {
 function b64text(s) { return new TextDecoder().decode(b64bytes(s)); }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`); }
 
+// ---------- One calendar day, in the site's home time zone ----------
+// Yv'e and Brandon are in Texas, so "yesterday" means midnight to midnight Central time, not UTC.
+const TIME_ZONE = "America/Chicago";
+
+// The UTC moment when the given date starts in TIME_ZONE. Checked twice so days when the clocks change come out right.
+function zoneMidnight(y, m, d) {
+  const fmt = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const offsetAt = (t) => {  // minutes that local time is behind UTC at moment t
+    const p = Object.fromEntries(fmt.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+    return (t - Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute))) / 60_000;
+  };
+  const midnight = Date.UTC(y, m - 1, d);
+  let t = midnight + offsetAt(midnight) * 60_000;
+  t = midnight + offsetAt(t) * 60_000;
+  return new Date(t);
+}
+
+function dayRange(day) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day || "");
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const check = new Date(Date.UTC(y, mo - 1, d));
+  if (check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;  // not a real date
+  const start = zoneMidnight(y, mo, d);
+  const next = new Date(Date.UTC(y, mo - 1, d + 1));
+  const end = zoneMidnight(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate());
+  const now = Date.now();
+  if (start.getTime() > now || start.getTime() < now - 91 * 86400_000) return null;
+  const label = new Date(Date.UTC(y, mo - 1, d, 12)).toLocaleDateString("en-US",
+    { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  return { start, end: new Date(Math.min(end.getTime(), now)), label, day, singleDay: true };
+}
+
 // ---------- Analytics (Cloudflare Web Analytics via GraphQL) ----------
-async function stats(env, days) {
-  const end = new Date();
-  const start = new Date(end.getTime() - days * 86400_000);
+async function stats(env, range) {
+  const { start, end } = range;
   const filter = { AND: [
     { datetime_geq: start.toISOString(), datetime_leq: end.toISOString() },
     { siteTag: env.SITE_TAG }, { bot: 0 },
@@ -111,7 +153,7 @@ async function stats(env, days) {
   // Fill in days with no visits so the daily chart has no gaps.
   const byDate = new Map((a.byDay || []).map((r) => [r.dimensions.date, r]));
   const daily = [];
-  for (let d = new Date(start); d <= end; d = new Date(d.getTime() + 86400_000)) {
+  if (!range.singleDay) for (let d = new Date(start); d <= end; d = new Date(d.getTime() + 86400_000)) {
     const key = d.toISOString().slice(0, 10);
     const r = byDate.get(key);
     daily.push({ label: key, views: r ? r.count : 0, visits: r ? r.sum.visits : 0 });
@@ -130,7 +172,7 @@ async function stats(env, days) {
   const quiet = allPages.filter((p) => !pages.has(p)).map((p) => PAGE_NAMES[p]);
 
   return {
-    range: RANGES[days], days,
+    range: range.label, days: range.days || null, day: range.day || null, singleDay: range.singleDay,
     totals: { views: a.total?.[0]?.count || 0, visits: a.total?.[0]?.sum?.visits || 0 },
     daily,
     pages: [...pages.values()].sort((x, y) => y.views - x.views),
