@@ -40,9 +40,16 @@ git add -A && git commit -m "<what changed>"   # end the message with the attrib
 git push -u origin HEAD
 gh pr create --fill
 ```
-Tell Brandon the PR link. Merging to `main` publishes the site within about a minute. If he wants the private Claude artifact updated as well, republish `prototype/index.html`.
+Tell the person who asked (Yv'e or Brandon) the pull request link. Either of them can say to publish; Yv'e never needs Brandon's permission. When they want it live:
+```sh
+git push origin origin/main:refs/heads/backup/main-$(date +%F)   # backup first; add -2 if the name exists
+gh api repos/BrandonWilliamBridges/tpotdoc/commits/<head sha>/check-runs   # wait for the checks to pass
+gh api -X PUT repos/BrandonWilliamBridges/tpotdoc/pulls/<n>/merge -f merge_method=merge
+```
+Merging to `main` publishes the site within about a minute. Don't delete the feature branch. If the change is in `admin/`, also deploy the dashboard (see `admin/README.md`). Republish the private Claude artifact from `prototype/index.html` if they want it updated as well.
 
 ## Never
 - Never commit `source-material/`. It holds private originals.
-- Never set `INDEXABLE = True` until Brandon says the site is launching.
+- Never set `INDEXABLE = True` until Yv'e or Brandon says the site is launching.
+- Never tell Yv'e a change is waiting for Brandon. Finish it, or say exactly what's missing and how she can fix it herself.
 - Never present Claude-written teaching as Yv'e's own words. Flag it for her review.
