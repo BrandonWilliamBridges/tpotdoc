@@ -9,10 +9,10 @@
 <meta name="description" content="A Christian card game of pilgrimage. Build a deck from the armor of God, speak the Word, and stand firm through three illuminated books.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#2a1b10;--parch:#f1e3c2;--parch2:#e8d4a8;--verm:#b3301e;--lapis:#1f3f8f;--gold:#c99a2e;--gold2:#f6dc7a;--verd:#3c7a5a;--purp:#6b3b78;--ash:#8c8170;--bone:#fbf6e6;
- --fd:'UnifrakturMaguntia','Old English Text MT',serif;--fb:'EB Garamond',Garamond,'Times New Roman',serif;--safe-b:env(safe-area-inset-bottom,0px);}
+ --fd:'UnifrakturMaguntia','Old English Text MT',serif;--fb:'EB Garamond',Garamond,'Times New Roman',serif;--fv:'Alegreya',Georgia,'Times New Roman',serif;--safe-b:env(safe-area-inset-bottom,0px);}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#3b2716;color:var(--ink);font-family:var(--fb);font-size:17px;overscroll-behavior:none}
 body{background:radial-gradient(ellipse at center,#4a3220 0%,#24170c 100%)}
@@ -36,8 +36,8 @@ h1,h2,h3{font-family:var(--fd);font-weight:normal;margin:.2em 0;color:var(--verm
 .iconbtn{background:rgba(251,246,230,.7);border:2px solid var(--ink);border-radius:50%;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0;font-weight:700;font-size:1.1rem}
 .ic{width:24px;height:24px;vertical-align:middle;flex:none}
 .drop{float:left;font-family:var(--fd);font-size:3.4em;line-height:.8;margin:.08em .12em 0 0;padding:.08em .14em;color:var(--bone);background:var(--lapis);border:2px solid var(--gold);border-radius:3px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
-.verse{font-style:italic;background:rgba(251,246,230,.65);border-left:4px solid var(--gold);padding:.5em .8em;margin:.6em 0;border-radius:2px}
-.verse .ref{display:block;font-style:normal;font-variant:small-caps;color:var(--verm);font-size:.9em;margin-top:.2em}
+.verse{font-family:var(--fv);font-weight:500;font-size:1.06em;line-height:1.45;color:#24170c;background:rgba(251,246,230,.65);border-left:4px solid var(--gold);padding:.5em .8em;margin:.6em 0;border-radius:2px}
+.verse .ref{display:block;font-family:var(--fb);font-weight:400;font-size:.85em;font-style:normal;font-variant:small-caps;color:var(--verm);font-size:.9em;margin-top:.2em}
 .center{text-align:center}
 .muted{color:#6a5a44}
 .row{display:flex;gap:.6em;align-items:center;flex-wrap:wrap}
@@ -171,9 +171,9 @@ h1,h2,h3{font-family:var(--fd);font-weight:normal;margin:.2em 0;color:var(--verm
 .float{position:absolute;z-index:60;font-family:var(--fd);font-size:2rem;pointer-events:none;text-shadow:0 2px 0 var(--bone),0 0 6px var(--bone);animation:fadeup 1.1s forwards}
 .float.dmg{color:var(--verm)}.float.blk{color:var(--lapis)}.float.heal{color:var(--verd)}.float.gold{color:#8a6416}
 @keyframes fadeup{0%{opacity:0;transform:translate(-50%,0) scale(.7)}15%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-60px)}}
-.toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:70;width:min(92%,560px);background:linear-gradient(#fbf3dd,#efdeb4);border:2px solid var(--ink);border-radius:8px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);font-style:italic;animation:toast 5.5s forwards;cursor:pointer}
-.toast .ref{display:block;font-style:normal;font-variant:small-caps;color:var(--verm)}
-.toast.plain{font-style:normal;text-align:center;font-weight:600}
+.toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:70;width:min(92%,560px);background:linear-gradient(#fbf3dd,#efdeb4);border:2px solid var(--ink);border-radius:8px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);font-family:var(--fv);font-weight:500;line-height:1.4;animation:toast 5.5s forwards;cursor:pointer}
+.toast .ref{display:block;font-family:var(--fb);font-style:normal;font-variant:small-caps;color:var(--verm)}
+.toast.plain{font-family:var(--fb);font-style:normal;text-align:center;font-weight:600}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-14px)}8%{opacity:1;transform:translate(-50%,0)}88%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
 .flash{position:absolute;inset:0;z-index:40;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(179,48,30,.5));animation:flash .5s forwards}
 @keyframes flash{to{opacity:0}}
@@ -1381,7 +1381,7 @@ function scAbout(){return `<div class="screen"><div class="border"></div><div cl
  <p><span class="drop">A</span>rmor of Light is a card game of pilgrimage. You build a deck as you travel through three books: the Wilderness, the City on a Hill, and the Sea and the Night. The temptations you meet are drawn like the little beasts in the margins of old Bible manuscripts. You never destroy them. You resist them with the Word, with faith, and with grace, and they flee.</p>
  <p>Every verse in the game is quoted from the English Standard Version, and each was checked word for word. Your Psalter keeps every verse you meet.</p>
  <h3>Scripture</h3><p style="font-size:.92rem">${esc(ESV_NOTICE)}</p><p style="font-size:.92rem">${esc(ESV_TRADEMARK)}</p>
- <h3>Credits</h3><p>Made for linkbridges.org. Art, music and code are original and drawn in the browser. Fonts: EB Garamond and UnifrakturMaguntia from Google Fonts.</p>
+ <h3>Credits</h3><p>Made for linkbridges.org. Art, music and code are original and drawn in the browser. Fonts: EB Garamond, Alegreya and UnifrakturMaguntia from Google Fonts.</p>
  <p class="center"><button class="btn" data-act="view" data-v="title">Back</button></p></div></div></div>`;}
 function howtoHTML(){return `<h1 class="center">How to Play</h1>
  <p><span class="drop">Y</span>ou are a pilgrim on the narrow way. Each <b>book</b> is a map of paths. Choose a step at a time, and at the end of each book you face a great foe. Close all three books to finish the pilgrimage.</p>

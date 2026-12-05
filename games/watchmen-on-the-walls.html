@@ -13,7 +13,7 @@
   --sand:#F3E2BF; --sand2:#E8CB97; --sand3:#D6AE6E; --terra:#C0613F; --terra2:#9E4A2F;
   --dusk:#2E2140; --dusk2:#4A3360; --plum:#6B4A7A; --gold:#F2B33D; --gold2:#FFD46E;
   --ink:#2A1D2E; --ink2:#5B4757; --cream:#FFF7E8; --olive:#6F7F3A; --teal:#2F9C95;
-  --red:#C8443A; --panel:rgba(46,33,64,.92); --line:rgba(255,231,190,.22);
+  --red:#C8443A; --stoneC:#FFD46E; --spendC:#F5A25D; --lossC:#FF7A6B; --gainC:#7FE0B4; --panel:rgba(46,33,64,.92); --line:rgba(255,231,190,.22);
   --fh:'Baloo 2',system-ui,sans-serif; --fb:'Nunito',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -30,7 +30,18 @@ body.nogame #hud,body.nogame #bottom{visibility:hidden}
 .stat{display:flex;align-items:center;gap:5px;font-weight:800;font-size:15px;white-space:nowrap}
 .stat small{font-weight:600;opacity:.75;font-size:12px}
 .bar{width:70px;height:9px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#F2B33D,#FFE28A);width:100%;transition:width .25s}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#3FAE7A,#7FE0B4);width:100%;transition:width .25s,background .25s}
+.bar.mid i{background:linear-gradient(90deg,#E39A24,#FFD46E)}
+.bar.low i{background:linear-gradient(90deg,#B8322A,#FF7A6B)}
+#resStat .bar{width:90px;height:11px;border:1px solid rgba(255,231,190,.35)}
+#resStat .lbl{font-size:12px;font-weight:700;opacity:.85}
+#resStat.hit{animation:hit .6s ease-out}#resStat.low #hRes{color:var(--lossC)}#resStat.heal{animation:heal .7s ease-out}
+#stStat #hSt{color:var(--stoneC)}#stStat.gain #hSt{animation:gainT .5s ease-out}#stStat.spend #hSt{animation:spendT .5s ease-out}
+@keyframes hit{0%{background:rgba(255,80,60,.65);transform:scale(1.12)}100%{background:transparent;transform:scale(1)}}
+@keyframes heal{0%{background:rgba(127,224,180,.45)}100%{background:transparent}}
+@keyframes gainT{0%{color:#FFF6C8;text-shadow:0 0 10px #FFD46E}100%{color:var(--stoneC)}}
+@keyframes spendT{0%{color:var(--spendC);transform:translateY(2px)}100%{color:var(--stoneC);transform:none}}
+#resStat,#stStat{border-radius:8px;padding:2px 4px}
 .ico{width:20px;height:20px;display:inline-block}
 .hbtn{background:rgba(255,255,255,.1);color:var(--cream);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-weight:800;font-size:14px;white-space:nowrap}
 .hbtn:hover{background:rgba(255,255,255,.18)}
@@ -48,7 +59,8 @@ body.nogame #hud,body.nogame #bottom{visibility:hidden}
 .pop-t{width:100%;font-family:var(--fh);font-weight:700;font-size:14px;color:var(--gold2);padding:0 4px}
 .tbtn{display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--cream);border-radius:12px;padding:6px 6px 5px;min-width:64px;font-size:12px;font-weight:700}
 .tbtn canvas{width:38px;height:38px}
-.tbtn .c{font-weight:800;color:var(--gold2);font-size:12px}
+.tbtn .c{font-weight:800;color:var(--stoneC);font-size:12px}
+.tbtn .c.short{color:var(--lossC)}
 .tbtn.sel{border-color:var(--gold);background:rgba(242,179,61,.22)}
 .tbtn:disabled{opacity:.42}
 .tbtn.locked{opacity:.3}
@@ -145,8 +157,8 @@ body.nogame #hud,body.nogame #bottom{visibility:hidden}
 <div id="app">
   <header id="hud">
     <div class="grp"><button class="hbtn" id="bMenu" title="Pause and menu (Escape)">&#9776;</button><span class="lvl" id="hLvl">Sheep Gate</span></div>
-    <div class="stat" title="Resolve: if it runs out, the work pauses"><canvas class="ico" id="icoRes" width="40" height="40"></canvas><span id="hRes">20</span><div class="bar"><i id="hResBar"></i></div></div>
-    <div class="stat" title="Stones: spend them to build, upgrade and repair"><canvas class="ico" id="icoSt" width="40" height="40"></canvas><span id="hSt">120</span></div>
+    <div class="stat" id="resStat" title="Resolve: the wall's strength. Each shadow that reaches the gate takes some away. If it runs out, the work pauses."><canvas class="ico" id="icoRes" width="40" height="40"></canvas><span class="lbl">Resolve</span><span id="hRes">20</span><div class="bar" id="hResBarBox"><i id="hResBar"></i></div></div>
+    <div class="stat" id="stStat" title="Stones: spend them to build, upgrade and repair"><canvas class="ico" id="icoSt" width="40" height="40"></canvas><span id="hSt">120</span></div>
     <div class="stat" title="Wave"><small>Wave</small><span id="hWave">0/8</span></div>
     <div class="spacer"></div>
     <div class="grp">
@@ -560,7 +572,7 @@ function upgrade(G,t){
   const cost=upgradeCost(G,t);if(cost==null)return 'Already at the highest rank.';
   if(G.stones<cost)return 'Not enough stones.';
   G.stones-=cost;t.spent+=cost;if(t.tier<2)t.tier++;else t.master=true;
-  emit(G,'upgrade',{t});return t;
+  emit(G,'upgrade',{t,cost});return t;
 }
 function sellValue(t){return t.fresh?t.spent:Math.floor(t.spent*.7);}
 function sell(G,t){const v=sellValue(t);G.stones+=v;G.towers=G.towers.filter(x=>x!==t);emit(G,'sell',{t,v});return v;}
@@ -926,7 +938,7 @@ function drawNight(ctx,G,amount,time){
 }
 
 // particles and floating text that live only on screen
-const R_={P:[],F:[],repairAnim:[0,0,0,0],shake:0,leakFlash:0};
+const R_={P:[],F:[],repairAnim:[0,0,0,0],shake:0,leakFlash:0,gateBar:0};
 function addBurst(x,y,col,n,spd){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(spd||1)*(.6+Math.random()*1.4);R_.P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-.6,t:0,life:.5+Math.random()*.5,col,r:.04+Math.random()*.05});}}
 function addFloat(x,y,text,col){R_.F.push({x,y,text,col:col||'#FFE7A8',t:0,life:1.1});}
 
@@ -977,6 +989,9 @@ function renderGame(ctx,G,time,hover,placing,selected,kbd){
   // dusk and night
   drawNight(ctx,G,G.cfg.night,time);
   if(R_.leakFlash>0){ctx.fillStyle='rgba(200,60,50,'+R_.leakFlash*.25+')';ctx.fillRect(14.5,0,2.5,ROWS);}
+  {const f=Math.max(0,G.resolve/G.maxResolve),big=R_.gateBar>0?1.25:1,w=1.3*big,h=.16*big,x=15.5-w/2,y=Math.max(.08,G.cfg.gate-.5);
+   ctx.fillStyle='rgba(30,20,30,.7)';ctx.fillRect(x-.04,y-.04,w+.08,h+.08);ctx.fillStyle=f<=.3?'#FF7A6B':f<=.6?'#FFD46E':'#7FE0B4';ctx.fillRect(x,y,w*f,h);
+   if(R_.gateBar>0){ctx.strokeStyle='rgba(255,122,107,'+Math.min(1,R_.gateBar)+')';ctx.lineWidth=.05;ctx.strokeRect(x-.06,y-.06,w+.12,h+.12);}}
   ctx.restore();
   // floating numbers in screen space
   ctx.setTransform(V.dpr,0,0,V.dpr,0,0);ctx.textAlign='center';
@@ -987,7 +1002,7 @@ function renderGame(ctx,G,time,hover,placing,selected,kbd){
 function stepParticles(dt){
   for(const p of R_.P){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=1.2*dt;}R_.P=R_.P.filter(p=>p.t<p.life);
   for(const f of R_.F)f.t+=dt;R_.F=R_.F.filter(f=>f.t<f.life);
-  R_.shake=Math.max(0,R_.shake-dt*3);R_.leakFlash=Math.max(0,R_.leakFlash-dt*2);
+  R_.shake=Math.max(0,R_.shake-dt*3);R_.leakFlash=Math.max(0,R_.leakFlash-dt*2);R_.gateBar=Math.max(0,R_.gateBar-dt);
   for(let i=0;i<4;i++)R_.repairAnim[i]=Math.max(0,R_.repairAnim[i]-dt*.5);
 }
 
@@ -1202,7 +1217,7 @@ function openBrief(idx){
 // ---------- playing ----------
 function startLevel(idx,mode,snap){
   audioInit();
-  const G=newGame(idx,mode,modsFromSave());A.G=G;A.sel=null;A.placing=null;A.hover=null;hidePopup();
+  const G=newGame(idx,mode,modsFromSave());A.G=G;A.leakTold=false;A.hudCache={};A.sel=null;A.placing=null;A.hover=null;hidePopup();
   if(snap)restore(G,snap);
   for(const k in save.codex)G.seen[k]=1;
   BG=null;R_.P=[];R_.F=[];R_.repairAnim=[0,0,0,0];
@@ -1238,7 +1253,8 @@ function choosePlacing(type){
   if(A.placing)toast('Place a '+TOWERS[type].name+': tap open sand. '+esc(TOWERS[type].blurb),'',3200);
 }
 function refreshPalette(){const G=A.G;if(!G)return;document.querySelectorAll('#palette .tbtn').forEach(b=>{const t=b.dataset.type;b.classList.toggle('sel',A.placing===t);
-  const ok=towerAllowed(G,t)&&G.stones>=towerCost(G,t);b.disabled=false;b.style.opacity=towerAllowed(G,t)?(ok?1:.55):.3;});}
+  const ok=towerAllowed(G,t)&&G.stones>=towerCost(G,t);b.disabled=false;b.style.opacity=towerAllowed(G,t)?(ok?1:.55):.3;
+  const ce=b.querySelector('.c');if(ce&&!b.classList.contains('locked')){const cost=towerCost(G,t);ce.classList.toggle('short',G.stones<cost);ce.textContent=G.stones<cost?'need '+(cost-Math.floor(G.stones)):cost;}});}
 
 function hidePopup(){$('popup').classList.remove('show');A.popupTile=null;}
 function placePopup(el,c,r){
@@ -1250,7 +1266,7 @@ function openBuildPopup(c,r){
   const G=A.G;const el=$('popup');el.innerHTML='<div class="pop-t">Build here</div>';A.popupTile={c,r};
   let n=0;
   for(const type of TOWER_ORDER){if(!towerAllowed(G,type))continue;n++;const cost=towerCost(G,type);
-    const b=document.createElement('button');b.className='tbtn';b.innerHTML='<canvas width="76" height="76"></canvas><span>'+esc(TOWERS[type].name)+'</span><span class="c">'+cost+'</span>';
+    const b=document.createElement('button');b.className='tbtn';const short=G.stones<cost;b.innerHTML='<canvas width="76" height="76"></canvas><span>'+esc(TOWERS[type].name)+'</span><span class="c'+(short?' short':'')+'">'+(short?'need '+(cost-Math.floor(G.stones)):cost)+'</span>';
     b.disabled=G.stones<cost||(G.vigil==='few'&&G.towers.length>=6);
     b.onclick=(ev)=>{ev.stopPropagation();doBuild(type,c,r);};el.appendChild(b);miniIcon(b.querySelector('canvas'),type);}
   if(G.vigil==='few')el.insertAdjacentHTML('beforeend','<div class="small" style="color:#FFE7A8;width:100%;padding:0 4px">Few Hands: '+G.towers.length+' of 6 helpers</div>');
@@ -1300,11 +1316,15 @@ function doUpgrade(){const t=A.sel;if(!t)return;const r=upgrade(A.G,t);if(typeof
 function doSell(){const t=A.sel;if(!t)return;sell(A.G,t);A.sel=null;hideSel();refreshPalette();}
 function cycleMode(){const t=A.sel;if(!t)return;const m=['first','strong','close'];t.mode=m[(m.indexOf(t.mode)+1)%3];showSel();}
 
+function hudFlash(id,cls){const el=$(id);el.classList.remove('hit','heal','gain','spend');void el.offsetWidth;el.classList.add(cls);}
 function updateHUD(force){
   const G=A.G;if(!G)return;const c=A.hudCache;
   const set=(id,v,prop)=>{if(force||c[id]!==v){c[id]=v;if(prop==='w')$(id).style.width=v;else $(id).textContent=v;}};
   set('hLvl',G.idx<0?'Night Watch':G.cfg.name+(G.mode==='vigil'?' · Vigil':''));
-  set('hRes',Math.ceil(G.resolve)+'');set('hResBar',Math.max(0,G.resolve/G.maxResolve*100)+'%','w');
+  set('hRes',Math.ceil(G.resolve)+'/'+G.maxResolve);set('hResBar',Math.max(0,G.resolve/G.maxResolve*100)+'%','w');
+  {const f=G.resolve/G.maxResolve,band=f<=.3?'low':f<=.6?'mid':'';if(force||c.band!==band){c.band=band;$('hResBarBox').className='bar'+(band?' '+band:'');$('resStat').classList.toggle('low',band==='low');}}
+  {const st=Math.floor(G.stones);if(c.stN!=null&&st!==c.stN)hudFlash('stStat',st>c.stN?'gain':'spend');c.stN=st;
+   const rs=Math.ceil(G.resolve);if(c.rsN!=null&&rs!==c.rsN)hudFlash('resStat',rs<c.rsN?'hit':'heal');c.rsN=rs;}
   set('hSt',Math.floor(G.stones)+'');
   set('hWave',G.idx<0?(G.wave+(G.waveActive?1:0))+'':Math.min(G.waves,G.wave+(G.waveActive?1:0))+'/'+G.waves);
   const rc=repairCost(G);set('bRepair',rc==null?'Wall whole':'Repair wall · '+rc);
@@ -1322,9 +1342,9 @@ function handleEvents(){
   const G=A.G;if(!G)return;const evs=G.events;G.events=[];
   for(const ev of evs){
     switch(ev.type){
-      case 'build':sfx('build');saveBetween(G);addBurst(ev.t.x,ev.t.y+.2,'#D4B585',10,.8);if(!save.helpers[ev.t.type]){save.helpers[ev.t.type]=1;writeSave();}break;
-      case 'upgrade':sfx('up');saveBetween(G);addBurst(ev.t.x,ev.t.y,'#FFD46E',16,1.2);addFloat(ev.t.x,ev.t.y-.3,ev.t.master?'Master!':'Rank '+(ev.t.tier+1));break;
-      case 'sell':saveBetween(G);addFloat(ev.t.x,ev.t.y,'+'+ev.v,'#FFE7A8');addBurst(ev.t.x,ev.t.y,'#D4B585',8,.6);break;
+      case 'build':sfx('build');saveBetween(G);if(ev.t.spent)addFloat(ev.t.x,ev.t.y-.3,'−'+ev.t.spent,'#F5A25D');addBurst(ev.t.x,ev.t.y+.2,'#D4B585',10,.8);if(!save.helpers[ev.t.type]){save.helpers[ev.t.type]=1;writeSave();}break;
+      case 'upgrade':sfx('up');saveBetween(G);addBurst(ev.t.x,ev.t.y,'#FFD46E',16,1.2);addFloat(ev.t.x,ev.t.y-.3,ev.t.master?'Master!':'Rank '+(ev.t.tier+1));if(ev.cost)addFloat(ev.t.x,ev.t.y+.25,'−'+ev.cost,'#F5A25D');break;
+      case 'sell':saveBetween(G);addFloat(ev.t.x,ev.t.y,'+'+ev.v,'#FFD46E');addBurst(ev.t.x,ev.t.y,'#D4B585',8,.6);break;
       case 'repair':sfx('repair');saveBetween(G);R_.repairAnim[ev.n-1]=1;addBurst(15.5,SECTION_ROWS[ev.n-1][0]+.8,'#D9BE8C',18,1.4);
         toast('Wall section '+ev.n+' of 4 rebuilt: +4 Resolve, and more stones after every wave.','',3000);
         if(A.coach===3){A.coach=4;coach(null);}break;
@@ -1333,15 +1353,16 @@ function handleEvents(){
         save.inProgress={idx:G.idx,mode:G.mode,snap:G.snap};writeSave();
         if(A.coach===1){A.coach=2;coach('Shadows that reach the gate cost Resolve. Your helpers turn them back into light.');}
         if(A.coach===3){A.coach=4;coach(null);}break;
-      case 'kill':sfx('kill');addBurst(ev.e.x,ev.e.y,ev.e.def.boss?'#FFE7A8':'#FFD46E',ev.e.def.boss?40:9,ev.e.def.boss?2:1);if(R_.F.length<14||ev.e.def.boss)addFloat(ev.e.x,ev.e.y-.2,'+'+ev.rw);
+      case 'kill':sfx('kill');addBurst(ev.e.x,ev.e.y,ev.e.def.boss?'#FFE7A8':'#FFD46E',ev.e.def.boss?40:9,ev.e.def.boss?2:1);if(R_.F.length<14||ev.e.def.boss)addFloat(ev.e.x,ev.e.y-.2,'+'+ev.rw,'#FFD46E');
         if(ev.e.def.boss)toast('<b>'+esc(ev.e.def.name)+'</b> has dissolved into light.','',3500);break;
-      case 'leak':sfx('leak');R_.shake=1;R_.leakFlash=1;addFloat(15.2,G.cfg.gate+.5,'−'+ev.e.def.harm,'#FF9C8A');break;
+      case 'leak':sfx('leak');R_.shake=1;R_.leakFlash=1;R_.gateBar=2.5;addFloat(15.2,G.cfg.gate+.5,'−'+ev.e.def.harm,'#FF7A6B');
+        if(!A.leakTold){A.leakTold=true;toast('A shadow reached the gate: <b style="color:#FF7A6B">−'+ev.e.def.harm+' Resolve</b>. '+Math.ceil(G.resolve)+' of '+G.maxResolve+' left. Watch the bar at the top and above the gate.','',5000);}break;
       case 'shoot':sfx('shoot');break;
       case 'pulse':sfx('pulse');break;
       case 'beam':sfx('beam');break;
       case 'newEnemy':if(!save.codex[ev.etype]){save.codex[ev.etype]=1;writeSave();const d=ENEMIES[ev.etype];if(!d.boss&&ev.etype!=='mote')toast('New shadow: <b>'+esc(d.name)+'</b>. '+esc(d.blurb),'',6500);}break;
       case 'waveEnd':sfx('clear');
-        for(const t of G.towers)if(t.type==='mason'){const s=towerStats(G,t);addFloat(t.x,t.y-.3,'+'+s.income,'#FFE7A8');addBurst(t.x,t.y,'#CFC3B2',8,.8);}
+        for(const t of G.towers)if(t.type==='mason'){const s=towerStats(G,t);addFloat(t.x,t.y-.3,'+'+s.income,'#FFD46E');addBurst(t.x,t.y,'#CFC3B2',8,.8);}
         if(!G.won)toast('Wave '+ev.n+' cleared: +'+ev.bonus+' stones'+(ev.income?', +'+ev.income+' from Stonemasons':'')+(ev.heal?', +'+ev.heal+' Resolve':''),'',2800);
         if(!G.won){save.inProgress={idx:G.idx,mode:G.mode,snap:snapshot(G)};writeSave();}
         if(A.coach===2){A.coach=3;coach('Between waves: tap a helper to <b>upgrade</b> it, or tap <b>Repair wall</b>. Each section adds Resolve, and all four earn a star.');}
@@ -1433,6 +1454,7 @@ function openHelp(from){backTo=from;const card=$('helpCard');
   card.innerHTML='<h2>How to play</h2>'+
   '<p>Shadows of discouragement walk the road toward the gate. Place helpers on open sand beside the road; they turn the shadows back into light. A shadow that reaches the gate costs <b>Resolve</b>. If Resolve runs out, the work pauses and you can try that wave again.</p>'+
   '<p>Turning shadows to light, finishing waves and Stonemasons all bring <b>stones</b>. Spend them to build, to raise a helper\'s rank, and to <b>repair the wall</b>: each of the four sections adds Resolve and more stones per wave, and all four set the gate\'s doors.</p>'+
+  '<h3>Colors</h3><div class="keys"><kbd style="color:#FFD46E">+12</kbd><span>Gold: stones you gained</span><kbd style="color:#F5A25D">−70</kbd><span>Orange: stones you spent</span><kbd style="color:#FF7A6B">need 15</kbd><span>Red price: how many more stones you need for that helper</span><kbd style="color:#FF7A6B">−1 Resolve</kbd><span>Red: a shadow reached the gate</span><kbd style="color:#7FE0B4">Resolve</kbd><span>The bar is green when strong, gold at half, red when low</span></div>'+
   '<h3>Touch and mouse</h3><div class="keys"><kbd>Tap sand</kbd><span>Choose a helper to build there</span><kbd>Tap a helper</kbd><span>Upgrade it, change its aim, or take it down</span><kbd>Tap the wall</kbd><span>Repair a section</span><kbd>Bottom row</kbd><span>Pick a helper, then tap sand to place it</span><kbd>Start wave</kbd><span>Send the next wave when you are ready</span></div>'+
   '<h3>Keyboard</h3><div class="keys"><kbd>1 to 6</kbd><span>Pick a helper to place</span><kbd>Arrows or W A S D</kbd><span>Move the cursor</span><kbd>Enter</kbd><span>Build, or select the helper under the cursor</span><kbd>Space</kbd><span>Start the next wave</span><kbd>U</kbd><span>Upgrade the selected helper</span><kbd>T</kbd><span>Change its aim</span><kbd>X</kbd><span>Take it down</span><kbd>R</kbd><span>Repair the wall</span><kbd>F</kbd><span>Game speed</span><kbd>M</kbd><span>Sound on or off</span><kbd>H</kbd><span>This help</span><kbd>Escape or P</kbd><span>Cancel, or pause</span></div>'+
   '<h3>Helpers</h3><div class="list">'+TOWER_ORDER.map(t=>'<div class="item"><canvas width="88" height="88" data-t="'+t+'"></canvas><div class="t"><b>'+esc(TOWERS[t].name)+' · '+TOWERS[t].cost+' stones</b><span>'+esc(TOWERS[t].blurb)+'</span></div></div>').join('')+'</div>'+

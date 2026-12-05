@@ -1,6 +1,6 @@
 # Brandon's Bible games
 
-Copies of three games from the `linkbridges-games` repo (last copied at commit `0e64656`, November 22, 2026), so they play on tpotdoc.com without sending visitors to linkbridges.org. They are linked from the "For youth (& young @ heart!)" list on the churches page, the Friends, Family, & Mentors section of the About page, and the "Where should I start reading the Bible?" answer.
+Copies of three games from the `linkbridges-games` repo (Lamp Unto My Feet last copied at commit `0e64656`, November 22, 2026; Watchmen on the Walls and Armor of Light at commit `75cfafe`, December 5, 2026), so they play on tpotdoc.com without sending visitors to linkbridges.org. They are linked from the "For youth (& young @ heart!)" list on the churches page, the Friends, Family, & Mentors section of the About page, and the "Where should I start reading the Bible?" answer.
 
 | File | Served at |
 | --- | --- |
@@ -20,4 +20,4 @@ The `.html` files here are kept exactly as they are in `linkbridges-games`. `bui
 
 Copy the new file over the old one, then run `./build.sh`. If the build stops with "expected text not found" or "still has", the game's home link, credit line or account wording changed: update that game's `swap` list in `GAMES`. If it stops with "expected one call to the game server", the way the game talks to `/api` changed: re-check `build_games()`. Saved progress on tpotdoc.com is separate from linkbridges.org (each site keeps its own browser storage).
 
-The fonts in `fonts/` are latin subsets of EB Garamond, UnifrakturMaguntia, Baloo 2 and Nunito from Google Fonts (SIL Open Font License).
+The fonts in `fonts/` are latin subsets of EB Garamond, Alegreya, UnifrakturMaguntia, Baloo 2 and Nunito from Google Fonts (SIL Open Font License).
