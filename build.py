@@ -79,6 +79,12 @@ PAGES = [
         "type": "home",
     },
     {
+        "slug": "start", "sections": ["journey"],
+        "title": "Start Here: Climb the Six Foundation Stones",
+        "description": "Start your walk with Christ here. Turn from dead works and climb six foundation stones, beginning with an interactive lesson on repentance.",
+        "type": "journey", "nav": "Start Here",
+    },
+    {
         "slug": "mission", "sections": ["mission", "verse-band"],
         "title": "Our Mission: What Does TPOTDOC Mean?",
         "description": "TPOTDOC stands for The Principles Of The Doctrine Of Christ, the six foundations of faith in Hebrews 6:1-2, explained for new believers.",
@@ -195,7 +201,7 @@ LESSON_ORDER = ["repentance", "faith", "baptisms", "laying-on-of-hands", "resurr
 
 # In-page anchors in the source, and where they live on the built site (relative to the home page).
 ANCHORS = {
-    "top": "", "foundations": "#foundations", "next": "#next",
+    "top": "", "foundations": "#foundations", "next": "#next", "journey": "start/",
     "repentance": "repentance/", "three-things": "repentance/#three-things",
     "fruit-of-repentance": "repentance/#fruit-of-repentance",
     "faith": "faith/", "baptisms": "baptisms/", "jewish-immersion": "baptisms/#jewish-immersion", "john-the-baptist": "baptisms/#john-the-baptist", "baptized-for-the-dead": "baptisms/#baptized-for-the-dead",
@@ -443,6 +449,13 @@ def page_ld(page, sections):
     elif page["type"] == "mission":
         out.insert(0, {"@context": "https://schema.org", "@type": "AboutPage", "name": page["title"], "description": page["description"],
                        "url": url, "author": AUTHOR, "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": page_url("")}})
+    elif page["type"] == "journey":
+        out.insert(0, {"@context": "https://schema.org", "@type": ["WebPage", "LearningResource"], "name": page["title"],
+                       "description": page["description"], "url": url, "inLanguage": "en", "author": AUTHOR,
+                       "learningResourceType": "Interactive lesson", "educationalLevel": "Beginner",
+                       "about": {"@type": "Thing", "name": "Repentance"},
+                       "audience": {"@type": "Audience", "audienceType": "New Christians"},
+                       "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": page_url("")}})
     elif page["type"] == "privacy":
         out.insert(0, {"@context": "https://schema.org", "@type": "WebPage", "name": "Privacy", "url": url, "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": page_url("")}})
     elif page["type"] == "cards":
