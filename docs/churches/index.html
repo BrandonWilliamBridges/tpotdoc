@@ -80,9 +80,9 @@ p { margin: 0; }
 
 /* Header: no bar, just the menu button floating at the top right (Yv'e, Dec 2026). */
 header.site { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; height: 0; }
-header.site .wrap { display: flex; justify-content: flex-end; padding-block: 12px; }
+header.site .wrap { display: flex; justify-content: flex-start; padding-block: 12px; }
 header.site + main > section.block:first-child { padding-top: 80px; }
-/* Menu: the three-line button to the right of the title drops down every page, in three groups. */
+/* Menu: the three-line button to the left of the title drops down every page, in three groups. */
 .menu { flex: none; }
 .menu > summary {
   list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
@@ -117,16 +117,15 @@ nav.main a[aria-current="page"] { color: var(--accent); font-weight: 600; }
 }
 
 /* Welcome */
-.welcome { padding-block: 56px 48px; }
-.welcome .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 48px; align-items: start; }
-.welcome-text { grid-column: 1 / -1; }
-.masthead { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.welcome { padding-block: 12px 48px; }
+.welcome .wrap { display: grid; gap: 32px; }
+/* Title centered on the page (left-justified), with room on the left for the menu button; Yv'e's photo sits above the logo. */
+.masthead { display: flex; justify-content: center; align-items: flex-start; gap: clamp(20px, 6vw, 72px); padding-left: 56px; }
 .stack { display: flex; flex-direction: column; font-size: clamp(2.2rem, 5.2vw, 3.6rem); line-height: 1.02; font-weight: 650; margin: 0; }
 /* The capitals spell TPOTDOC down the left side in gold (Yv'e's sketch). */
 .stack .cap { color: var(--accent); }
-.mast-brand { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 52px; }
-.mast-logo { width: clamp(110px, 18vw, 180px); height: auto; }
-.mast-title { font-family: var(--font-display); font-weight: 650; font-size: clamp(.95rem, 2.2vw, 1.2rem); line-height: 1.2; text-align: center; color: var(--ink); }
+.mast-brand { flex: none; width: clamp(124px, 22vw, 220px); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.mast-logo { width: 100%; height: auto; }
 .welcome-line { margin-top: 22px; font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 2.2rem); color: var(--accent); font-style: italic; }
 .welcome .lede { margin-top: 18px; color: var(--muted); font-size: clamp(1.12rem, 1.9vw, 1.5rem); line-height: 1.6; }
 .welcome .cta-row { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
@@ -139,9 +138,9 @@ nav.main a[aria-current="page"] { color: var(--accent); font-weight: 600; }
 .btn.start:hover { background: #256a29; border-color: #256a29; }
 .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
 .btn.ghost:hover { border-color: var(--ink); }
-.portrait { position: relative; max-width: 260px; justify-self: center; width: 100%; }
-.portrait img { display: block; width: 100%; aspect-ratio: 700/1213; object-fit: cover; border-radius: 4px 120px 4px 4px; }
-.portrait figcaption { margin-top: 10px; font-size: .9rem; color: var(--muted); }
+.portrait { margin: 0; width: 100%; }
+.portrait img { display: block; width: 100%; aspect-ratio: 1 / 1.1; object-fit: cover; object-position: top; border-radius: 4px 40% 4px 4px; }
+.portrait figcaption { margin-top: 6px; font-size: .85rem; color: var(--muted); text-align: center; }
 
 /* Scripture band */
 .verse-band { background: var(--navy); color: var(--navy-ink); padding-block: 44px; }
@@ -304,11 +303,10 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
   .fruit-cards { grid-template-columns: 1fr; }
   .stones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps { grid-template-columns: 1fr; }
-  .portrait { max-width: 240px; order: 3; }
 }
 @media (max-width: 480px) {
   .stones { grid-template-columns: 1fr; }
-  .welcome { padding-block: 36px 36px; }
+  .welcome { padding-block: 12px 36px; }
   section.block { padding-block: 44px; }
 }
 </style>
@@ -468,7 +466,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
     <span>The Principles of the Doctrine of Christ · Scripture quotations from the King James Version. Greek word studies from <em>The New Strong’s Exhaustive Concordance of the Bible</em> (Thomas Nelson Publishers, 1990).</span>
     <span class="next-level">Ready for the next level? <em>Going on unto perfection</em>
       <span class="btn ghost soon" role="button" aria-disabled="true">Coming soon</span></span>
-    <span><a href="../privacy/">Privacy</a> · <a href="../about/">About Yv'e</a> · <span class="updated">Last updated <time datetime="2026-12-09">December 9, 2026</time></span></span>
+    <span><a href="../privacy/">Privacy</a> · <a href="../about/">About Yv'e</a> · <span class="updated">Last updated <time datetime="2026-12-10">December 10, 2026</time></span></span>
   </div>
 </footer>
 <script src="/site.js"></script>
