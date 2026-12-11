@@ -52,7 +52,7 @@ p { margin: 0; }
 }
 
 /* Header: no bar, just the menu button floating at the top right (Yv'e, Dec 2026). */
-header.site { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; height: 0; }
+header.site { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; height: 0; margin-top: 48px; } /* white space above the menu and photo; the menu still sticks to the top on scroll */
 header.site .wrap { display: flex; justify-content: flex-start; padding-block: 12px; }
 header.site + main > section.block:first-child { padding-top: 80px; }
 /* Menu: the three-line button to the left of the title drops down every page, in three groups. */
