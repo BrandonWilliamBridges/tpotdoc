@@ -219,7 +219,6 @@ def parse(src):
     parts = {
         "fonts": "\n".join(re.findall(r"<link [^>]*>", src.split("<style>")[0])),
         "style": grab(r"<style>.*?</style>", src),
-        "banner": grab(r'<div class="proto-banner">.*?</div>', src),
         "header": grab(r'<header class="site">.*?</header>', src),
         "footer": grab(r"<footer>.*?</footer>", src),
         "script": grab(r"<script>.*?</script>", src),
@@ -587,7 +586,7 @@ def build():
             header = header.replace(target, target + ' aria-current="page"', 1)
         doc = head(parts, page["title"], page["description"], page_url(page["slug"]), og, page_ld(page, sections),
                    extra="" if page["slug"] else hash_redirect)
-        doc += "\n" + parts["banner"] + "\n" + header
+        doc += "\n" + header
         doc += f'\n<main id="top">\n  {body}\n</main>\n' + pager(page, root) + "\n"
         doc += rewrite_links(parts["footer"], root, root) + "\n" + site_script + "\n</body>\n</html>\n"
         dest = OUT / page["slug"] / "index.html" if page["slug"] else OUT / "index.html"
@@ -618,7 +617,7 @@ def build():
   </section>"""
     doc = head(parts, "Page not found", "That page is not here. Find the lessons, prayers and the Ask & Pray form on " + SITE_NAME + ".",
                f"{SITE_URL}/404.html", og, [{"@context": "https://schema.org", "@type": "WebPage", "name": "Page not found"}], noindex=True)
-    doc += "\n" + parts["banner"] + "\n" + rewrite_links(parts["header"], "/", "/")
+    doc += "\n" + rewrite_links(parts["header"], "/", "/")
     doc += f'\n<main id="top">\n{body}\n</main>\n' + rewrite_links(parts["footer"], "/", "/") + "\n" + site_script + "\n</body>\n</html>\n"
     (OUT / "404.html").write_text(doc)
 
