@@ -95,3 +95,167 @@
       if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
     });
   }
+
+  // Start here: the stairway. The couple turn from the "dead works" gravestone, climb step 1 into the
+  // Repentance classroom, review with notepads, then step up. Progress is kept in this browser only.
+  (function () {
+    var jr = document.getElementById('jr');
+    if (!jr) return;
+    var KEY = 'tpotdoc-journey';
+    var state = { done: [], slide: 0, board: 'green', started: false };
+    try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) for (var k in saved) state[k] = saved[k]; } catch (e) {}
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var WAIT = still ? 0 : 1150;
+
+    var links = [].map.call(jr.parentNode.querySelectorAll('.jr-list a'), function (a) { return a.getAttribute('href'); });
+    var STEPS = [['Repentance'], ['Faith'], ['Baptisms'], ['Laying on', 'of hands'], ['Resurrection'], ['Eternal', 'judgment']];
+    // Board lessons, shortened from Yv'e's Repentance lesson.
+    var SLIDES = [
+      ['What is repentance?', 'Repentance means changing your mind about sin and about God, and letting that change turn your whole life around.', ''],
+      ['The Greek word: metanoia', 'Meta means “after” or “change.” Noeō means “to think.” Put together: to think differently afterward.', 'Strong’s G3341'],
+      ['1. We see it differently', 'God opens our eyes, and we agree with Him that sin is wrong.', ''],
+      ['2. We feel it', 'A real, godly sorrow over sin. It is not shame that crushes us. It is sorrow that leads us to God.', '“For godly sorrow worketh repentance to salvation” · 2 Corinthians 7:10'],
+      ['3. We turn around', 'We stop walking away from God and start walking with Him.', ''],
+      ['What are dead works?', 'Anything that cannot give life: the sins we used to live in, and our own efforts to earn God’s approval. Our new life comes from Jesus.', 'Hebrews 9:14'],
+      ['Fruit that fits repentance', 'Real repentance shows in how we live, as the Holy Spirit grows His fruit in us.', '“Bring forth therefore fruits meet for repentance.” · Matthew 3:8'],
+      ['The good news', 'Repentance is not a punishment. It is a doorway. When we turn to God, He forgives and He refreshes.', '“If we confess our sins, he is faithful and just to forgive us our sins” · 1 John 1:9']
+    ];
+    // Notepads: questions drafted by Claude; answers from Yv'e's lesson.
+    var PADS = [
+      ['What does repentance mean?', 'Changing my mind about sin and God, and turning my whole life around.'],
+      ['What is the first thing that happens?', 'I see it differently. Sin is wrong.'],
+      ['Is godly sorrow the same as shame?', 'No. Godly sorrow leads me to God.'],
+      ['What are dead works?', 'Anything that can’t give life: old sins, and trying to earn God’s approval.'],
+      ['What does God do when I turn to Him?', 'He forgives me, cleanses me and refreshes me.']
+    ];
+
+    var NS = 'http://www.w3.org/2000/svg';
+    var stepsG = document.getElementById('jr-steps');
+    var couple = document.getElementById('jr-couple');
+    var hint = document.getElementById('jr-hint');
+    var stage = document.getElementById('jr-stage'), room = document.getElementById('jr-room'), review = document.getElementById('jr-review');
+    var goBtn = document.getElementById('jr-go'), resetBtn = document.getElementById('jr-reset');
+    function el(tag, attrs, text) { var n = document.createElementNS(NS, tag); for (var a in attrs) n.setAttribute(a, attrs[a]); if (text) n.textContent = text; return n; }
+    function stepTop(i) { return 420 - (i + 1) * 56; }
+    function stepX(i) { return 190 + i * 76; }
+
+    STEPS.forEach(function (lines, i) {
+      var g = el('g', { 'class': 'jr-step', tabindex: '0', role: 'button', 'aria-label': (i + 1) + ': ' + lines.join(' ') });
+      g.appendChild(el('rect', { x: stepX(i), y: stepTop(i), width: 76, height: 420 - stepTop(i), rx: 3 }));
+      g.appendChild(el('text', { 'class': 'num', x: stepX(i) + 10, y: stepTop(i) + 24 }, String(i + 1)));
+      g.appendChild(el('text', { 'class': 'check', x: stepX(i) + 58, y: stepTop(i) + 22 }, ''));
+      lines.forEach(function (t, j) { g.appendChild(el('text', { x: stepX(i) + 38, y: stepTop(i) + 42 + j * 14, 'text-anchor': 'middle' }, t)); });
+      g.addEventListener('click', function () { choose(i); });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(i); } });
+      stepsG.appendChild(g);
+    });
+
+    function place(x, y) { couple.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+    function standAt(level) { // level -1 = at the gravestone, 0..5 = on that step
+      if (level < 0) place(150, 420); else place(stepX(level) + 38, stepTop(level));
+    }
+    function walk(level, then) {
+      couple.classList.add('walking'); couple.classList.remove('face-left');
+      standAt(level);
+      setTimeout(function () { couple.classList.remove('walking'); if (then) then(); }, WAIT);
+    }
+    function level() { return state.done.length ? Math.max.apply(null, state.done) : -1; }
+    function paint() {
+      var lv = level();
+      [].forEach.call(stepsG.children, function (g, i) {
+        var done = state.done.indexOf(i) !== -1;
+        g.classList.toggle('done', done); g.classList.toggle('next', i === lv + 1);
+        g.querySelector('.check').textContent = done ? '✓' : '';
+      });
+      resetBtn.hidden = !state.started;
+      if (state.done.indexOf(0) !== -1) {
+        hint.innerHTML = 'Repentance is done! Tap <strong>2 · Faith</strong> to keep climbing.';
+        goBtn.textContent = 'Step up to Faith';
+      } else if (state.started) {
+        hint.innerHTML = 'Welcome back! You were in the Repentance classroom, on board ' + (state.slide + 1) + ' of ' + SLIDES.length + '.';
+        goBtn.textContent = 'Pick up where I left off';
+      } else {
+        hint.innerHTML = 'They are standing at the stone of dead works. Tap <strong>1 · Repentance</strong> to turn around.';
+        goBtn.textContent = 'Turn around: start Repentance';
+      }
+    }
+    function show(which) {
+      stage.hidden = which !== stage; room.hidden = which !== room; review.hidden = which !== review;
+      jr.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+      if (which !== stage) { var b = which.querySelector('.btn.start'); if (b) b.focus({ preventScroll: true }); }
+    }
+
+    function choose(i) {
+      if (i === 0) {
+        state.started = true; save();
+        walk(0, function () { show(room); drawSlide(); });
+      } else {
+        walk(Math.min(i, level() + 1), function () {
+          hint.innerHTML = 'The ' + STEPS[i].join(' ') + ' classroom is still being built. For now, <a href="' + links[i] + '">read the ' + STEPS[i].join(' ') + ' lesson</a>.';
+        });
+      }
+    }
+    goBtn.addEventListener('click', function () { choose(state.done.indexOf(0) !== -1 ? 1 : 0); });
+    resetBtn.addEventListener('click', function () {
+      state = { done: [], slide: 0, board: state.board, started: false }; save();
+      couple.classList.add('face-left'); standAt(-1); paint();
+    });
+
+    // Classroom
+    var board = document.getElementById('jr-board');
+    var colorBtns = jr.querySelectorAll('[data-board]:not(.jr-board)');
+    function setBoard(c) {
+      state.board = c; board.setAttribute('data-board', c); save();
+      [].forEach.call(colorBtns, function (b) { b.setAttribute('aria-checked', b.getAttribute('data-board') === c ? 'true' : 'false'); });
+    }
+    [].forEach.call(colorBtns, function (b) { b.addEventListener('click', function () { setBoard(b.getAttribute('data-board')); }); });
+    setBoard(state.board);
+    var nextBtn = document.getElementById('jr-next'), prevBtn = document.getElementById('jr-prev');
+    function drawSlide() {
+      var s = SLIDES[state.slide];
+      document.getElementById('jr-count').textContent = 'Board ' + (state.slide + 1) + ' of ' + SLIDES.length;
+      document.getElementById('jr-slide-title').textContent = s[0];
+      document.getElementById('jr-slide-text').textContent = s[1];
+      document.getElementById('jr-slide-ref').textContent = s[2];
+      prevBtn.textContent = state.slide === 0 ? 'Leave the classroom' : 'Back';
+      nextBtn.textContent = state.slide === SLIDES.length - 1 ? 'Finish: review together' : 'Next';
+    }
+    nextBtn.addEventListener('click', function () {
+      if (state.slide < SLIDES.length - 1) { state.slide++; save(); drawSlide(); }
+      else { pad = 0; drawPad(); show(review); }
+    });
+    prevBtn.addEventListener('click', function () {
+      if (state.slide > 0) { state.slide--; save(); drawSlide(); }
+      else { paint(); show(stage); }
+    });
+
+    // Notepad review
+    var pad = 0, showBtn = document.getElementById('jr-show'), padNext = document.getElementById('jr-pad-next');
+    var answer = document.getElementById('jr-a');
+    function drawPad() {
+      document.getElementById('jr-q').textContent = PADS[pad][0];
+      answer.textContent = PADS[pad][1];
+      answer.classList.add('jr-hidden-answer'); answer.setAttribute('aria-hidden', 'true');
+      showBtn.hidden = false;
+      document.getElementById('jr-pad-count').textContent = 'Notepad ' + (pad + 1) + ' of ' + PADS.length;
+      padNext.textContent = pad === PADS.length - 1 ? 'Done! Step up' : 'Next notepad';
+    }
+    showBtn.addEventListener('click', function () {
+      answer.classList.remove('jr-hidden-answer'); answer.removeAttribute('aria-hidden'); showBtn.hidden = true;
+    });
+    padNext.addEventListener('click', function () {
+      if (pad < PADS.length - 1) { pad++; drawPad(); return; }
+      if (state.done.indexOf(0) === -1) state.done.push(0);
+      state.slide = 0; save(); paint(); show(stage);
+      setTimeout(function () { walk(1, function () {
+        hint.innerHTML = 'They stepped up to <strong>Faith</strong>! That classroom is still being built. For now, <a href="' + links[1] + '">read the Faith lesson</a>.';
+      }); }, still ? 0 : 500);
+    });
+
+    // Starting position
+    var lv = level();
+    if (lv < 0) { couple.classList.add('face-left'); standAt(-1); } else standAt(lv);
+    paint();
+    jr.setAttribute('data-ready', 'yes');
+  })();
