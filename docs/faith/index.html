@@ -79,8 +79,12 @@ p { margin: 0; }
 }
 
 /* Header: no bar, just the menu button floating at the top right (Yv'e, Dec 2026). */
-header.site { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; height: 0; margin-top: 48px; } /* white space above the menu and photo; the menu still sticks to the top on scroll */
-header.site .wrap { display: flex; justify-content: flex-start; padding-block: 12px; }
+/* The menu stays put at the top of the page (it does not follow the scroll). Its top lines up with the top of Yv'e's photo,
+   with extra white space on the left. */
+header.site { position: relative; z-index: 10; height: 0; margin-top: 48px; }
+header.site .wrap { display: flex; justify-content: flex-start; padding-block: 12px; padding-left: calc(var(--pad, 20px) + 16px); }
+.welcome .wrap { padding-left: calc(var(--pad, 20px) + 16px); }
+.masthead h1 { margin-top: 60px; }
 header.site + main > section.block:first-child { padding-top: 80px; }
 /* Menu: the three-line button to the left of the title drops down every page, in three groups. */
 .menu { flex: none; }
@@ -117,7 +121,7 @@ nav.main a[aria-current="page"] { color: var(--accent); font-weight: 600; }
 }
 
 /* Welcome */
-.welcome { padding-block: 72px 48px; }
+.welcome { padding-block: 12px 48px; }
 .welcome .wrap { display: grid; gap: 32px; }
 /* Menu button above the title on the left; Yv'e's photo sits above the logo on the right. */
 .masthead { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
@@ -379,7 +383,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 }
 @media (max-width: 480px) {
   .stones { grid-template-columns: 1fr; }
-  .welcome { padding-block: 68px 36px; }
+  .welcome { padding-block: 12px 36px; }
   section.block { padding-block: 44px; }
 }
 </style>
