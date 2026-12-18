@@ -38,5 +38,18 @@ It is separate from the public site: GitHub Pages serves tpotdoc.com, and this W
    dashboard. `curl -s -o /dev/null -w "%{http_code}" https://admin.tpotdoc.com/api/stats` without signing in should
    not return data (Access redirect or 403).
 
+## Publishing a change to the dashboard
+Merging to `main` does **not** update the dashboard; it has to be deployed. Yv'e or Brandon can ask for it, and Claude
+does it itself; nobody else needs to run a command. In a cloud session whose environment has the Cloudflare deploy token
+saved as a network secret for `api.cloudflare.com` (the proxy adds it, so use any dummy value for the variable):
+```sh
+cd admin
+export CLOUDFLARE_API_TOKEN=dummy CLOUDFLARE_ACCOUNT_ID=<account id from wrangler.toml>
+npx wrangler@3.114.0 deployments list   # note the current version: this is the backup
+npx wrangler@3.114.0 deploy
+```
+If something breaks, `npx wrangler@3.114.0 rollback <version id>` puts the previous version back.
+If the deploy is refused for permissions, the token needs the deploy permissions listed in step 2 above.
+
 ## Adding someone later
 Add their email to the Access policy. Nothing in the code changes.
